@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yol Detay</title>
+<meta name="description" content="Türkiye'de taşıt yolları şerit, taşıt yolu genişliği, kaldırım ve yaya geçidiyle: her değerin kaynağı (OSM etiketi, model tahmini, varsayılan) açıkça işaretli.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root { --bg: #f6f7f9; --panel: rgba(255,255,255,.96); --ink: #1d232b; --muted: #5d6773; --line: #d9dee5; --accent: #1565c0; --chip: #eef1f5;
+          --osm: #1f6fd1; --model: #e07b24; --vars: #8b929b; --kb: #9b7fd0; --kd: #e39aa6; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12161b; --panel: rgba(24,29,36,.96); --ink: #e7ebf0; --muted: #9aa5b1; --line: #313a45; --accent: #64a8ff; --chip: #26303b; } }
+  :root[data-theme="dark"] { --bg: #12161b; --panel: rgba(24,29,36,.96); --ink: #e7ebf0; --muted: #9aa5b1; --line: #313a45; --accent: #64a8ff; --chip: #26303b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #harita { position: fixed; inset: 0; }
+  #panel { position: fixed; left: 12px; top: 12px; width: 340px; max-height: calc(100% - 24px); overflow: auto; background: var(--panel);
+           border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  h1 { font-size: 18px; margin: 0 0 2px; } h1 small { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .alt { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+  .satir { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  select, button { font: inherit; color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  .sekme { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .sekme button { border: 0; border-radius: 0; background: transparent; padding: 5px 10px; flex: 1; }
+  .sekme button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .kutu { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+  .kutu b.bas { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+  .lej { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 4px 0; }
+  .lej[hidden] { display: none; }
+  .lej i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .lej i.n { width: 9px; height: 9px; border-radius: 50%; }
+  .cubuk { display: flex; height: 12px; border-radius: 4px; overflow: hidden; margin: 4px 0 2px; background: var(--chip); }
+  .cubuk span { display: block; height: 100%; }
+  .sayilar { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .sayilar span:nth-child(even) { text-align: right; font-weight: 600; }
+  .not { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+  .uyari { background: #fff4d6; color: #5c4400; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin: 6px 0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .uyari { background: #3a3020; color: #f3dfa8; } }
+  :root[data-theme="dark"] .uyari { background: #3a3020; color: #f3dfa8; }
+  a { color: var(--accent); }
+  #ac { display: none; }
+  .maplibregl-popup-content { background: var(--panel); color: var(--ink); border-radius: 8px; font-size: 13px; max-width: 290px; }
+  .maplibregl-popup-content table { border-collapse: collapse; font-size: 12.5px; }
+  .maplibregl-popup-content td { padding: 1px 6px 1px 0; vertical-align: top; }
+  .maplibregl-popup-content td:first-child { color: var(--muted); }
+  .et { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 4px; color: #fff; margin-left: 4px; }
+  .maplibregl-popup-tip { display: none; }
+  @media (max-width: 640px) {
+    #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 12px 12px 0 0; padding: 10px 16px; }
+    #panel.kapali { max-height: 54px; overflow: hidden; }
+    #ac { display: inline-block; float: right; }
+  }
+</style>
+</head>
+<body>
+<div id="harita" role="application" aria-label="Yol detay haritası"></div>
+<div id="panel">
+  <button id="ac" aria-label="Paneli aç/kapat">▾</button>
+  <h1>Yol Detay <small id="alanAd"></small></h1>
+  <p class="alt">Şerit, taşıt yolu genişliği, kaldırım ve yaya geçidi. Her değerin nereden geldiği yazılı.</p>
+  <div class="satir"><select id="alan" aria-label="Bölge" style="flex:1"></select></div>
+  <div class="satir">
+    <div class="sekme" role="group" aria-label="Görünüm" style="flex:1">
+      <button id="kCizim" aria-pressed="true">Çizim</button>
+      <button id="kKaynak" aria-pressed="false">Kaynağa göre renk</button>
+    </div>
+  </div>
+  <div class="lej" id="lejCizim">
+    <span><i style="background:#4b5058"></i>taşıt yolu</span><span><i style="background:#c4bdb1"></i>kaldırım</span>
+    <span><i style="background:#fff;border:1px solid #999;height:3px"></i>şerit çizgisi</span>
+    <span><i style="background:repeating-linear-gradient(90deg,#fff 0 3px,#4b5058 3px 6px)"></i>yaya geçidi</span>
+    <span><i class="n" style="background:#d33"></i>trafik ışığı</span><span><i class="n" style="background:#1f6fd1"></i>durak</span>
+  </div>
+  <div class="lej" id="lejKaynak" hidden>
+    <span style="width:100%">Şerit sayısı:</span>
+    <span><i style="background:var(--osm)"></i>OSM etiketi</span><span><i style="background:var(--model)"></i>model tahmini</span>
+    <span><i style="background:var(--vars)"></i>sınıf varsayılanı</span>
+    <span style="width:100%">Kaldırım:</span>
+    <span><i style="background:var(--kb)"></i>bina boşluğundan çıkarım</span><span><i style="background:var(--kd)"></i>varsayılan 2 m</span>
+  </div>
+  <p class="uyari">Bu bir ölçüm haritası değil. Şerit sayılarının çoğu <b>model tahmini</b>, kaldırımlar binalar ile yol arasındaki boşluktan
+    <b>çıkarım</b>. Yaya geçidi, ışık ve durak konumları OSM'den.</p>
+
+  <div class="kutu">
+    <b class="bas">Bu bölge</b>
+    <div id="bolge"></div>
+  </div>
+  <div class="kutu">
+    <b class="bas">Türkiye geneli <span id="ilSay"></span></b>
+    <div id="turkiye"></div>
+  </div>
+  <div class="kutu not">
+    Yollar © OpenStreetMap katkıcıları (ODbL). Bina tabanları: OSM + Microsoft Global ML Building Footprints (ODbL).
+    Altlık: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>.
+    Yakınlaşınca (≥ 15) şerit ve kaldırım genişlikleri metre ölçeğinde çizilir. Bir yola tıklayınca değerler ve kaynakları görünür.
+  </div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const RENK = { o: "#1f6fd1", m: "#e07b24", v: "#8b929b", b: "#9b7fd0", d: "#e39aa6", y: "#c8c8c8" };
+const SK_AD = { o: "OSM etiketi", m: "model tahmini", v: "sınıf varsayılanı" };
+const KK_AD = { o: "OSM etiketi", b: "bina boşluğundan çıkarım", d: "varsayılan 2 m (boşluk ölçülemedi)", y: "kaldırım yok sayıldı (kırsal ya da sınıf)" };
+const SINIF_AD = { motorway: "otoyol", trunk: "ana yol", primary: "birincil", secondary: "ikincil", tertiary: "üçüncül", unclassified: "sınıfsız",
+  residential: "sokak", living_street: "yaşam sokağı", service: "servis", motorway_link: "otoyol bağlantı", trunk_link: "ana yol bağlantı",
+  primary_link: "birincil bağlantı", secondary_link: "ikincil bağlantı", tertiary_link: "üçüncül bağlantı" };
+const CIZGILI = ["motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link"];
+const fmt = (x, d = 0) => Number(x).toLocaleString("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const $ = id => document.getElementById(id);
+let ALAN = {}, TR = null, kip = "cizim", lat0 = 41;
+
+const harita = new maplibregl.Map({ container: "harita", style: "https://tiles.openfreemap.org/styles/positron", center: [28.962, 41.01], zoom: 16.2,
+  maxZoom: 21, attributionControl: { compact: true }, hash: false });
+harita.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+harita.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+// metre -> piksel: MapLibre 512 px karo; enlem başına sabit, yakınlaşmada 2^z
+function m(ifade) {
+  const c = 512 / (40075016.686 * Math.cos(lat0 * Math.PI / 180));
+  return ["interpolate", ["exponential", 2], ["zoom"], 12, ["*", ifade, c * 4096], 22, ["*", ifade, c * 4194304]];
+}
+const W = ["get", "w"], YARIM = ["/", W, 2];
+
+function zebra() { // yola paralel çizgiler; x ekseni yolun enine, y ekseni yol boyunca (yon=0 kuzey)
+  const c = document.createElement("canvas"); c.width = 128; c.height = 48; const g = c.getContext("2d");
+  for (let i = 0; i < 8; i++) { g.fillStyle = "rgba(250,250,250,.95)"; g.fillRect(4 + i * 15.5, 0, 9, 48); }
+  return g.getImageData(0, 0, 128, 48);
+}
+
+function katmanlar() {
+  const asfaltRenk = kip === "kaynak" ? ["match", ["get", "sk"], "o", RENK.o, "m", RENK.m, RENK.v] : "#4b5058";
+  const kalRenk = kip === "kaynak" ? ["match", ["get", "kk"], "b", RENK.b, "d", RENK.d, "o", RENK.o, RENK.y] : "#c4bdb1";
+  return [
+    { id: "ince", type: "line", source: "yol", maxzoom: 15, layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": kip === "kaynak" ? asfaltRenk : "#59606a",
+               "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "h"], ["residential", "service", "living_street", "unclassified"], 0.6, 1.6], 15, ["+", 1, ["*", 0.5, ["get", "s"]]]] } },
+    { id: "kal-sol", type: "line", source: "yol", minzoom: 15, filter: [">", ["get", "ks"], 0], layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": kalRenk, "line-width": m(["get", "ks"]), "line-offset": m(["-", 0, ["+", YARIM, ["/", ["get", "ks"], 2]]]) } },
+    { id: "kal-sag", type: "line", source: "yol", minzoom: 15, filter: [">", ["get", "kg"], 0], layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": kalRenk, "line-width": m(["get", "kg"]), "line-offset": m(["+", YARIM, ["/", ["get", "kg"], 2]]) } },
+    { id: "bordur-sol", type: "line", source: "yol", minzoom: 16, filter: [">", ["get", "ks"], 0], layout: { "line-join": "round" },
+      paint: { "line-color": "#fbfaf7", "line-width": m(0.35), "line-offset": m(["-", 0, ["+", YARIM, 0.15]]) } },
+    { id: "bordur-sag", type: "line", source: "yol", minzoom: 16, filter: [">", ["get", "kg"], 0], layout: { "line-join": "round" },
+      paint: { "line-color": "#fbfaf7", "line-width": m(0.35), "line-offset": m(["+", YARIM, 0.15]) } },
+    { id: "asfalt", type: "line", source: "yol", minzoom: 15, layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": asfaltRenk, "line-width": m(W) } },
+    ...[1, 2, 3, 4, 5].map(k => ({ id: "serit" + k, type: "line", source: "yol", minzoom: 16.5,
+      filter: ["all", [">", ["get", "s"], k], ["in", ["get", "h"], ["literal", CIZGILI]], ["any", ["==", ["get", "ty"], 1], ["!=", ["get", "s"], 2 * k]]],
+      paint: { "line-color": "rgba(255,255,255,.9)", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 16.5, 0.7, 19, 2.2, 21, 7],
+               "line-dasharray": [5, 7], "line-offset": m(["-", ["*", k, ["/", W, ["get", "s"]]], YARIM]) } })),
+    { id: "orta", type: "line", source: "yol", minzoom: 16.5,
+      filter: ["all", ["==", ["get", "ty"], 0], [">=", ["get", "s"], 2], ["==", ["%", ["get", "s"], 2], 0], ["in", ["get", "h"], ["literal", CIZGILI]]],
+      paint: { "line-color": "rgba(255,255,255,.95)", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 16.5, 0.8, 19, 2.6, 21, 8] } },
+    { id: "gecit", type: "symbol", source: "nokta", minzoom: 16, filter: ["all", ["in", ["get", "t"], ["literal", ["gecit", "gecit_isikli"]]], ["has", "yon"]],
+      layout: { "icon-image": "zebra", "icon-rotate": ["get", "yon"], "icon-rotation-alignment": "map", "icon-pitch-alignment": "map",
+                "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-size": m(["/", ["coalesce", ["get", "w"], 7], 120]) } },
+    { id: "isik", type: "circle", source: "nokta", minzoom: 15, filter: ["in", ["get", "t"], ["literal", ["isik", "gecit_isikli"]]],
+      paint: { "circle-color": "#d33", "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2, 19, 5], "circle-stroke-color": "#222", "circle-stroke-width": 1 } },
+    { id: "durak", type: "circle", source: "nokta", minzoom: 15, filter: ["==", ["get", "t"], "durak"],
+      paint: { "circle-color": "#1f6fd1", "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 19, 6], "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 } },
+    { id: "ad", type: "symbol", source: "yol", minzoom: 16.5, filter: ["!=", ["get", "ad"], ""],
+      layout: { "symbol-placement": "line", "text-field": ["get", "ad"], "text-font": ["Noto Sans Regular"], "text-size": 11.5, "text-max-angle": 30 },
+      paint: { "text-color": "#333", "text-halo-color": "rgba(255,255,255,.9)", "text-halo-width": 1.4 } },
+  ];
+}
+
+function katmanKur() {
+  for (const l of katmanlar()) { if (harita.getLayer(l.id)) harita.removeLayer(l.id); }
+  for (const l of katmanlar()) harita.addLayer(l);
+}
+
+function cubuk(parcalar) {
+  const t = parcalar.reduce((a, p) => a + p[1], 0) || 1;
+  return `<div class="cubuk">${parcalar.map(p => `<span style="width:${100 * p[1] / t}%;background:${p[2]}" title="${p[0]}"></span>`).join("")}</div>`;
+}
+function sayilar(satirlar) { return `<div class="sayilar">${satirlar.map(s => `<span>${s[0]}</span><span>${s[1]}</span>`).join("")}</div>`; }
+
+function bolgeYaz(o) {
+  const s = o.serit_kaynak_km, k = o.kaldirim_kaynak_km, km = o.km || 1;
+  const pay = x => `${fmt(100 * x / km, 1)} %`;
+  $("bolge").innerHTML = `<div class="not" style="margin:0 0 2px">Şerit sayısının kaynağı (yol uzunluğuna göre)</div>` +
+    cubuk([["OSM", s.osm_etiketi, RENK.o], ["model", s.model_tahmini, RENK.m], ["varsayılan", s.sinif_varsayilani, RENK.v]]) +
+    sayilar([["Yol parçası", fmt(o.yol)], ["Toplam uzunluk", `${fmt(o.km, 1)} km`], ["OSM etiketi", pay(s.osm_etiketi)],
+             ["Model tahmini", pay(s.model_tahmini)], ["Sınıf varsayılanı", pay(s.sinif_varsayilani)],
+             ["Kaldırımlı yol", pay(o.kaldirimli_km)], ["Yaya geçidi (OSM)", fmt((o.nokta.gecit || 0) + (o.nokta.gecit_isikli || 0) + (o.nokta.gecit_cizgisiz || 0))],
+             ["Trafik ışığı (OSM)", fmt(o.nokta.isik || 0)], ["Durak (OSM)", fmt(o.nokta.durak || 0)]]);
+}
+function turkiyeYaz(t) {
+  const s = t.serit_kaynak, k = t.kaldirim_kaynak;
+  $("ilSay").textContent = `· ${t.il_sayisi} il`;
+  $("turkiye").innerHTML = cubuk([["OSM", s.osm_etiketi.km, RENK.o], ["model", s.model_tahmini.km, RENK.m], ["varsayılan", s.sinif_varsayilani.km, RENK.v]]) +
+    sayilar([["Yol parçası", fmt(t.yol)], ["Uzunluk", `${fmt(t.km / 1000, 0)} bin km`],
+             ["Şerit: OSM etiketi", `${fmt(100 * s.osm_etiketi.pay_adet, 1)} % yol · ${fmt(100 * s.osm_etiketi.pay_km, 1)} % km`],
+             ["Şerit: model tahmini", `${fmt(100 * s.model_tahmini.pay_adet, 1)} % · ${fmt(100 * s.model_tahmini.pay_km, 1)} %`],
+             ["Şerit: sınıf varsayılanı", `${fmt(100 * s.sinif_varsayilani.pay_adet, 1)} % · ${fmt(100 * s.sinif_varsayilani.pay_km, 1)} %`],
+             ["Kaldırım: çıkarım", `${fmt(100 * k.bina_boslugu_cikarimi.pay_adet, 1)} % yol`],
+             ["Kaldırım: varsayılan 2 m", `${fmt(100 * k.varsayilan_2m.pay_adet, 1)} %`],
+             ["Kaldırım yok sayıldı", `${fmt(100 * k.varsayilan_yok.pay_adet, 1)} %`],
+             ["Yaya geçidi · ışık · durak", `${fmt(t.nokta.gecit)} · ${fmt(t.nokta.isik)} · ${fmt(t.nokta.durak)}`]]) +
+    `<p class="not">${t.eksik_iller.length?`Eksik iller: ${t.eksik_iller.length}. `:""}Model il dışarıda sınandı: doğruluk %62,5, sınıf kuralı %62,3 (kazanç küçük).</p>`;
+}
+
+async function alanYukle(ad) {
+  const r = await fetch(`veri/${ad}.json`); const v = await r.json();
+  lat0 = v.ozet.merkez[1];
+  harita.getSource("yol").setData(v.yollar); harita.getSource("nokta").setData(v.noktalar);
+  katmanKur();
+  $("alanAd").textContent = v.ozet.baslik; bolgeYaz(v.ozet);
+  return v;
+}
+
+harita.on("load", async () => {
+  // altlığın yol çizgileri bizim çizimle karışmasın
+  for (const l of harita.getStyle().layers) {
+    const sl = l["source-layer"];
+    if (sl === "transportation" || sl === "transportation_name") harita.setLayoutProperty(l.id, "visibility", "none");
+    if (sl === "building" && l.type === "fill") harita.setPaintProperty(l.id, "fill-color", "#e4dfd6");
+  }
+  harita.addImage("zebra", zebra());
+  harita.addSource("yol", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  harita.addSource("nokta", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  [ALAN, TR] = await Promise.all([fetch("veri/alanlar.json").then(r => r.json()), fetch("veri/turkiye.json").then(r => r.json())]);
+  for (const [k, o] of Object.entries(ALAN)) $("alan").add(new Option(o.baslik, k));
+  turkiyeYaz(TR);
+  const ilk = new URLSearchParams(location.search).get("alan") || Object.keys(ALAN)[0];
+  $("alan").value = ilk;
+  const v = await alanYukle(ilk);
+  harita.jumpTo({ center: v.ozet.merkez, zoom: 17.6 });
+  window.hazir = true;
+});
+$("alan").onchange = async e => { const v = await alanYukle(e.target.value); harita.jumpTo({ center: v.ozet.merkez, zoom: 17.6, bearing: 0, pitch: 0 }); };
+function kipSec(k) {
+  kip = k; $("kCizim").setAttribute("aria-pressed", k === "cizim"); $("kKaynak").setAttribute("aria-pressed", k === "kaynak");
+  $("lejCizim").hidden = k !== "cizim"; $("lejKaynak").hidden = k !== "kaynak"; katmanKur();
+}
+$("kCizim").onclick = () => kipSec("cizim"); $("kKaynak").onclick = () => kipSec("kaynak");
+$("ac").onclick = () => $("panel").classList.toggle("kapali");
+
+const pop = new maplibregl.Popup({ closeButton: true, maxWidth: "300px" });
+harita.on("click", e => {
+  const f = harita.queryRenderedFeatures(e.point, { layers: ["asfalt", "kal-sol", "kal-sag", "ince"].filter(l => harita.getLayer(l)) })[0];
+  if (!f) { pop.remove(); return; }
+  const p = f.properties, et = (renk, ad) => `<span class="et" style="background:${renk}">${ad}</span>`;
+  const kal = p.kk === "y" ? "yok" : `sol ${fmt(p.ks, 1)} m · sağ ${fmt(p.kg, 1)} m`;
+  pop.setLngLat(e.lngLat).setHTML(`<b>${p.ad || "(adsız)"}</b> <span style="color:var(--muted)">${SINIF_AD[p.h] || p.h}${p.ty ? " · tek yön" : ""}</span>
+    <table>
+    <tr><td>Şerit</td><td>${p.s}${et(RENK[p.sk], SK_AD[p.sk])}</td></tr>
+    <tr><td>Taşıt yolu</td><td>${fmt(p.w, 1)} m</td></tr>
+    <tr><td>Kaldırım</td><td>${kal}${p.kk === "y" ? "" : et(RENK[p.kk] || RENK.y, KK_AD[p.kk])}</td></tr>
+    ${p.kk === "y" ? `<tr><td></td><td style="color:var(--muted)">${KK_AD.y}</td></tr>` : ""}
+    <tr><td>Yaya geçidi</td><td>${p.g} (OSM)</td></tr>
+    ${p.v ? `<tr><td>Hız sınırı</td><td>${p.v} km/sa (OSM)</td></tr>` : ""}
+    <tr><td>OSM yolu</td><td><a href="https://www.openstreetmap.org/way/${p.id}" target="_blank" rel="noopener">${p.id}</a></td></tr>
+    </table>`).addTo(harita);
+});
+for (const l of ["asfalt", "kal-sol", "kal-sag", "ince"]) {
+  harita.on("mouseenter", l, () => harita.getCanvas().style.cursor = "pointer");
+  harita.on("mouseleave", l, () => harita.getCanvas().style.cursor = "");
+}
+</script>
+</body>
+</html>

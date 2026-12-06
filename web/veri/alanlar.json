@@ -1,0 +1,181 @@
+{
+ "istanbul": {
+  "baslik": "İstanbul · Tarihî Yarımada",
+  "merkez": [
+   28.962,
+   41.01
+  ],
+  "bbox": [
+   28.936,
+   40.995999999999995,
+   28.988,
+   41.024
+  ],
+  "yol": 2318,
+  "km": 241.4,
+  "serit_kaynak_km": {
+   "osm_etiketi": 76.0,
+   "model_tahmini": 123.3,
+   "sinif_varsayilani": 42.1
+  },
+  "kaldirim_kaynak_km": {
+   "bina_boslugu_cikarimi": 191.7,
+   "varsayilan_2m": 2.9,
+   "varsayilan_yok": 46.9,
+   "osm_etiketi": 0.0
+  },
+  "kaldirimli_km": 194.5,
+  "nokta": {
+   "durak": 124,
+   "gecit": 174,
+   "gecit_cizgisiz": 10,
+   "gecit_isikli": 146,
+   "give_way": 15,
+   "hiz_kesici": 14,
+   "isik": 163,
+   "radar": 6,
+   "stop": 15
+  }
+ },
+ "ankara": {
+  "baslik": "Ankara · Kızılay",
+  "merkez": [
+   32.857,
+   39.919
+  ],
+  "bbox": [
+   32.833,
+   39.903,
+   32.881,
+   39.934999999999995
+  ],
+  "yol": 1633,
+  "km": 280.8,
+  "serit_kaynak_km": {
+   "osm_etiketi": 55.5,
+   "model_tahmini": 185.8,
+   "sinif_varsayilani": 39.5
+  },
+  "kaldirim_kaynak_km": {
+   "bina_boslugu_cikarimi": 197.1,
+   "varsayilan_2m": 1.8,
+   "varsayilan_yok": 81.9,
+   "osm_etiketi": 0.0
+  },
+  "kaldirimli_km": 199.0,
+  "nokta": {
+   "durak": 198,
+   "gecit": 69,
+   "gecit_cizgisiz": 1,
+   "gecit_isikli": 82,
+   "hiz_kesici": 15,
+   "isik": 112
+  }
+ },
+ "izmir": {
+  "baslik": "İzmir · Konak–Alsancak",
+  "merkez": [
+   27.14,
+   38.428
+  ],
+  "bbox": [
+   27.116,
+   38.412,
+   27.164,
+   38.443999999999996
+  ],
+  "yol": 1807,
+  "km": 243.6,
+  "serit_kaynak_km": {
+   "osm_etiketi": 48.8,
+   "model_tahmini": 161.5,
+   "sinif_varsayilani": 33.3
+  },
+  "kaldirim_kaynak_km": {
+   "bina_boslugu_cikarimi": 190.3,
+   "varsayilan_2m": 1.3,
+   "varsayilan_yok": 52.0,
+   "osm_etiketi": 0.0
+  },
+  "kaldirimli_km": 191.6,
+  "nokta": {
+   "durak": 68,
+   "gecit": 53,
+   "gecit_cizgisiz": 80,
+   "gecit_isikli": 45,
+   "give_way": 2,
+   "hiz_kesici": 2,
+   "isik": 74,
+   "radar": 10
+  }
+ },
+ "trabzon": {
+  "baslik": "Trabzon · Merkez",
+  "merkez": [
+   39.722,
+   41.003
+  ],
+  "bbox": [
+   39.698,
+   40.991,
+   39.746,
+   41.015
+  ],
+  "yol": 1646,
+  "km": 211.8,
+  "serit_kaynak_km": {
+   "osm_etiketi": 11.1,
+   "model_tahmini": 149.5,
+   "sinif_varsayilani": 51.2
+  },
+  "kaldirim_kaynak_km": {
+   "bina_boslugu_cikarimi": 155.6,
+   "varsayilan_2m": 1.0,
+   "varsayilan_yok": 55.2,
+   "osm_etiketi": 0.0
+  },
+  "kaldirimli_km": 156.6,
+  "nokta": {
+   "durak": 58,
+   "gecit": 44,
+   "stop": 6
+  }
+ },
+ "sakarya": {
+  "baslik": "Sakarya · Adapazarı",
+  "merkez": [
+   30.401,
+   40.779
+  ],
+  "bbox": [
+   30.377,
+   40.763000000000005,
+   30.425,
+   40.795
+  ],
+  "yol": 2297,
+  "km": 358.9,
+  "serit_kaynak_km": {
+   "osm_etiketi": 56.9,
+   "model_tahmini": 276.0,
+   "sinif_varsayilani": 26.0
+  },
+  "kaldirim_kaynak_km": {
+   "bina_boslugu_cikarimi": 337.4,
+   "varsayilan_2m": 2.1,
+   "varsayilan_yok": 19.4,
+   "osm_etiketi": 0.0
+  },
+  "kaldirimli_km": 339.5,
+  "nokta": {
+   "durak": 13,
+   "gecit": 287,
+   "gecit_cizgisiz": 13,
+   "gecit_isikli": 2,
+   "give_way": 11,
+   "hiz_kesici": 20,
+   "isik": 40,
+   "stop": 3
+  }
+ }
+}

@@ -1,0 +1,261 @@
+{
+ "yontem": "il disarida (leave-one-province-out)",
+ "etiket": "OSM lanes (toplam, 1-6'ya kirpilmis)",
+ "genel": {
+  "model": {
+   "n": 37362,
+   "dogru": 0.625,
+   "pm1": 0.957,
+   "mae": 0.426
+  },
+  "taban_sinif": {
+   "n": 37362,
+   "dogru": 0.623,
+   "pm1": 0.955,
+   "mae": 0.429
+  }
+ },
+ "koridorlu_yollar": {
+  "n": 14263,
+  "model": {
+   "n": 14263,
+   "dogru": 0.699,
+   "pm1": 0.97,
+   "mae": 0.334
+  },
+  "taban_sinif": {
+   "n": 14263,
+   "dogru": 0.663,
+   "pm1": 0.97,
+   "mae": 0.37
+  }
+ },
+ "sinif_bazinda": {
+  "primary": {
+   "model": {
+    "n": 7625,
+    "dogru": 0.57,
+    "pm1": 0.949,
+    "mae": 0.487
+   },
+   "taban_sinif": {
+    "n": 7625,
+    "dogru": 0.607,
+    "pm1": 0.946,
+    "mae": 0.454
+   }
+  },
+  "secondary": {
+   "model": {
+    "n": 4718,
+    "dogru": 0.695,
+    "pm1": 0.969,
+    "mae": 0.338
+   },
+   "taban_sinif": {
+    "n": 4718,
+    "dogru": 0.696,
+    "pm1": 0.972,
+    "mae": 0.334
+   }
+  },
+  "tertiary": {
+   "model": {
+    "n": 3678,
+    "dogru": 0.709,
+    "pm1": 0.954,
+    "mae": 0.343
+   },
+   "taban_sinif": {
+    "n": 3678,
+    "dogru": 0.671,
+    "pm1": 0.961,
+    "mae": 0.371
+   }
+  },
+  "residential": {
+   "model": {
+    "n": 4933,
+    "dogru": 0.753,
+    "pm1": 0.986,
+    "mae": 0.264
+   },
+   "taban_sinif": {
+    "n": 4933,
+    "dogru": 0.622,
+    "pm1": 0.99,
+    "mae": 0.389
+   }
+  },
+  "trunk": {
+   "model": {
+    "n": 5713,
+    "dogru": 0.589,
+    "pm1": 0.935,
+    "mae": 0.488
+   },
+   "taban_sinif": {
+    "n": 5713,
+    "dogru": 0.579,
+    "pm1": 0.916,
+    "mae": 0.525
+   }
+  },
+  "motorway": {
+   "model": {
+    "n": 2832,
+    "dogru": 0.471,
+    "pm1": 0.953,
+    "mae": 0.591
+   },
+   "taban_sinif": {
+    "n": 2832,
+    "dogru": 0.616,
+    "pm1": 0.964,
+    "mae": 0.432
+   }
+  }
+ },
+ "il_bazinda": {
+  "01": {
+   "model": {
+    "n": 2868,
+    "dogru": 0.753,
+    "pm1": 0.982,
+    "mae": 0.265
+   },
+   "taban_sinif": {
+    "n": 2868,
+    "dogru": 0.793,
+    "pm1": 0.989,
+    "mae": 0.218
+   }
+  },
+  "06": {
+   "model": {
+    "n": 5286,
+    "dogru": 0.6,
+    "pm1": 0.922,
+    "mae": 0.487
+   },
+   "taban_sinif": {
+    "n": 5286,
+    "dogru": 0.575,
+    "pm1": 0.907,
+    "mae": 0.536
+   }
+  },
+  "07": {
+   "model": {
+    "n": 3048,
+    "dogru": 0.7,
+    "pm1": 0.975,
+    "mae": 0.327
+   },
+   "taban_sinif": {
+    "n": 3048,
+    "dogru": 0.694,
+    "pm1": 0.971,
+    "mae": 0.337
+   }
+  },
+  "16": {
+   "model": {
+    "n": 1916,
+    "dogru": 0.675,
+    "pm1": 0.987,
+    "mae": 0.339
+   },
+   "taban_sinif": {
+    "n": 1916,
+    "dogru": 0.73,
+    "pm1": 0.981,
+    "mae": 0.29
+   }
+  },
+  "27": {
+   "model": {
+    "n": 537,
+    "dogru": 0.793,
+    "pm1": 0.985,
+    "mae": 0.222
+   },
+   "taban_sinif": {
+    "n": 537,
+    "dogru": 0.823,
+    "pm1": 0.987,
+    "mae": 0.19
+   }
+  },
+  "34": {
+   "model": {
+    "n": 17129,
+    "dogru": 0.582,
+    "pm1": 0.949,
+    "mae": 0.481
+   },
+   "taban_sinif": {
+    "n": 17129,
+    "dogru": 0.561,
+    "pm1": 0.949,
+    "mae": 0.499
+   }
+  },
+  "35": {
+   "model": {
+    "n": 3844,
+    "dogru": 0.636,
+    "pm1": 0.981,
+    "mae": 0.387
+   },
+   "taban_sinif": {
+    "n": 3844,
+    "dogru": 0.719,
+    "pm1": 0.984,
+    "mae": 0.298
+   }
+  },
+  "41": {
+   "model": {
+    "n": 1719,
+    "dogru": 0.624,
+    "pm1": 0.966,
+    "mae": 0.416
+   },
+   "taban_sinif": {
+    "n": 1719,
+    "dogru": 0.585,
+    "pm1": 0.966,
+    "mae": 0.454
+   }
+  },
+  "42": {
+   "model": {
+    "n": 612,
+    "dogru": 0.708,
+    "pm1": 0.962,
+    "mae": 0.33
+   },
+   "taban_sinif": {
+    "n": 612,
+    "dogru": 0.65,
+    "pm1": 0.956,
+    "mae": 0.394
+   }
+  },
+  "61": {
+   "model": {
+    "n": 403,
+    "dogru": 0.62,
+    "pm1": 0.998,
+    "mae": 0.382
+   },
+   "taban_sinif": {
+    "n": 403,
+    "dogru": 0.588,
+    "pm1": 1.0,
+    "mae": 0.412
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "living_street": "taban",
+ "motorway": "taban",
+ "motorway_link": "model",
+ "primary": "taban",
+ "primary_link": "taban",
+ "residential": "model",
+ "secondary": "taban",
+ "secondary_link": "taban",
+ "service": "model",
+ "tertiary": "model",
+ "tertiary_link": "taban",
+ "trunk": "model",
+ "trunk_link": "taban",
+ "unclassified": "model"
+}
